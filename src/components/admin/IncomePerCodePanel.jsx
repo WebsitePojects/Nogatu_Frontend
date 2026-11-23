@@ -24,7 +24,7 @@ const SUMMARY_COLUMNS = [
   { key: 'leadership', label: 'Leadership', fmt: peso },
   { key: 'total', label: 'Total', fmt: peso, strong: true },
   { key: 'avgTotal', label: 'Avg / code', fmt: peso },
-  { key: 'buckets', label: 'SMB matches 0 · 1–2 · 3–4 · 5+', fmt: (v) => v },
+  { key: 'buckets', label: 'Codes by SMB matches (0 · 1–2 · 3–4 · 5+)', fmt: (v) => v, wide: true },
 ];
 
 function shapeSummary(g) {
@@ -231,7 +231,7 @@ export default function IncomePerCodePanel({ from, to, rangeInvalid }) {
                     </div>
                     <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:text-sm">
                       {SUMMARY_COLUMNS.filter((c) => c.key !== 'total').map((c) => (
-                        <div key={c.key} className="min-w-0">
+                        <div key={c.key} className={`min-w-0 ${c.wide ? 'col-span-2' : ''}`}>
                           <dt className="portal-card-muted">{c.label}</dt>
                           <dd className="portal-card-text tabular-nums break-words">{c.fmt(g[c.key])}</dd>
                         </div>
