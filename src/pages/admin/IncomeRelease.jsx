@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import api from '../../api';
+import IncomePerCodePanel from '../../components/admin/IncomePerCodePanel';
 
 const DASH = '—';
 const PACKAGE_NAMES = { 10: 'Bronze', 20: 'Silver', 30: 'Gold', 40: 'Platinum', 50: 'Garnet', 60: 'Diamond' };
@@ -352,6 +353,8 @@ export default function IncomeRelease() {
           </section>
         </div>
       )}
+
+      <IncomePerCodePanel from={from} to={to} rangeInvalid={rangeInvalid} />
     </div>
   );
 }
