@@ -53,6 +53,7 @@ const Rankings = lazy(() => import('./pages/admin/Rankings'));
 const GlobalBonus = lazy(() => import('./pages/admin/GlobalBonus'));
 const CDAccounts = lazy(() => import('./pages/admin/CDAccounts'));
 const Finance = lazy(() => import('./pages/admin/Finance'));
+const IncomeRelease = lazy(() => import('./pages/admin/IncomeRelease'));
 const VoucherManagement = lazy(() => import('./pages/admin/VoucherManagement'));
 const VoucherGrant = lazy(() => import('./pages/admin/VoucherGrant'));
 const ArNew = lazy(() => import('./pages/admin/ar/ArNew'));
@@ -229,6 +230,10 @@ export default function App() {
             <Route
               path="finance"
               element={<ProtectedAdminRoles allowed={[1, 3]}><Finance /></ProtectedAdminRoles>}
+            />
+            <Route
+              path="income-release"
+              element={<ProtectedAdminRoles allowed={[1, 3]}><IncomeRelease /></ProtectedAdminRoles>}
             />
             <Route
               path="global-bonus"

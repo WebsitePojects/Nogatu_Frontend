@@ -163,6 +163,18 @@ export default function AdminDashboard() {
         ))}
       </div>
 
+      {[1, 3].includes(Number(admin?.rights)) && (
+        <div className="mt-6">
+          <button
+            type="button"
+            onClick={() => navigate('/admin/income-release')}
+            className="portal-neutral-button rounded-xl px-5 py-2.5 min-h-[44px] text-sm font-medium"
+          >
+            Income Release report &rarr;
+          </button>
+        </div>
+      )}
+
     </div>
   );
 }

@@ -11,7 +11,7 @@ import {
   HiOutlineSun, HiOutlineMoon, HiOutlineShieldCheck,
   HiOutlineSparkles, HiOutlineBadgeCheck, HiOutlineTicket,
   HiOutlineChat, HiOutlineClipboardList, HiOutlineX, HiOutlineViewBoards,
-  HiOutlineDotsHorizontal, HiOutlineUserAdd,
+  HiOutlineDotsHorizontal, HiOutlineUserAdd, HiOutlineChartBar,
   HiOutlineDocumentText,
 } from 'react-icons/hi';
 import { FaSitemap, FaProjectDiagram } from 'react-icons/fa';
@@ -40,6 +40,7 @@ const NAV_GROUPS = [
     items: [
       { to: '/admin/encashment',           label: 'Encashment',             icon: HiOutlineCash,          roles: [1, 3] },
       { to: '/admin/finance',              label: 'Finance Accounting',     icon: HiOutlineCash,          roles: [1, 3] },
+      { to: '/admin/income-release',       label: 'Income Release',         icon: HiOutlineChartBar,      roles: [1, 3] },
       { to: '/admin/redeem',               label: 'Hi-Five Redeem',         icon: HiOutlineGift,          roles: [1, 3] },
       { to: '/admin/hifive-package-claims',label: 'Hi-Five Package Claims', icon: HiOutlineGift,          roles: [1, 3] },
       { to: '/admin/rankings',             label: 'Rankings',               icon: HiOutlineShieldCheck,   roles: [1, 3] },
