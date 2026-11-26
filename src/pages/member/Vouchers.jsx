@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { HiOutlineGift, HiOutlineSparkles, HiOutlineCash, HiOutlineRefresh, HiOutlineShoppingCart, HiOutlineDocumentText, HiOutlineExclamation, HiOutlineX } from 'react-icons/hi';
 import api from '../../api';
+import VoucherExtensionNotice from '../../components/VoucherExtensionNotice';
 import { useTheme } from '../../contexts/ThemeContext';
 import {
   MAINTENANCE_PRODUCTS,
@@ -272,6 +273,12 @@ export default function Vouchers() {
       ) : (
         <>
 
+      <VoucherExtensionNotice
+        notices={rows
+          .filter((r) => r.validity_extension?.isRecent)
+          .map((r) => ({ voucherId: r.id, newExpiry: r.validity_extension.newExpiry, packageType: r.package_type }))}
+      />
+
       {/* Suspended voucher notice */}
       {suspendedVoucher && (
         <div className="rounded-xl p-4" style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)' }}>
@@ -354,6 +361,9 @@ export default function Vouchers() {
                       <td className="py-2.5 px-2 text-white/60">
                         <div>{getExpiryDateDisplay(r)}</div>
                         <div className="text-[11px] text-white/40">{getExpiryDescription(r)}</div>
+                        {r.validity_extension && (
+                          <div className="text-[11px] portal-gold-text font-medium">Validity extended on {r.validity_extension.extendedOn}</div>
+                        )}
                       </td>
                       <td className="py-2.5 px-2">
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs" style={statusStyle(r.status)}>
@@ -382,6 +392,9 @@ export default function Vouchers() {
                     <p>Issued: {r.issued_date}</p>
                     <p>Expiry: {getExpiryDateDisplay(r)}</p>
                     <p className="text-white/40">{getExpiryDescription(r)}</p>
+                    {r.validity_extension && (
+                      <p className="portal-gold-text font-medium">Validity extended on {r.validity_extension.extendedOn}</p>
+                    )}
                   </div>
                 </div>
               ))}
