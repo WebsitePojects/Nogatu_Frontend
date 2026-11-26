@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../api';
+import VoucherExtensionNotice from '../../components/VoucherExtensionNotice';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   HiOutlineCash, HiOutlineUsers, HiOutlineChartBar, HiOutlineTrendingUp,
@@ -90,6 +91,16 @@ export default function Dashboard() {
 
   useEffect(() => { loadData(); }, []);
 
+  // Voucher extension notice: fetched once; a failure just means no banner.
+  const [voucherNotices, setVoucherNotices] = useState([]);
+  useEffect(() => {
+    let alive = true;
+    api.get('/vouchers/notices')
+      .then((res) => { if (alive) setVoucherNotices(Array.isArray(res.data?.notices) ? res.data.notices : []); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
   useEffect(() => {
     const interval = setInterval(loadData, 60000);
     return () => clearInterval(interval);
@@ -156,6 +167,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-7">
+      <VoucherExtensionNotice notices={voucherNotices} showLink />
       <div className="relative flex items-start justify-between rounded-3xl overflow-hidden p-6 sm:p-8 mb-2">
         <div className="absolute inset-0 z-0 pointer-events-none">
           <img src="/img/dashboard_img_light.png" alt="Dashboard Hero" className="size-full object-cover dark:hidden" />
