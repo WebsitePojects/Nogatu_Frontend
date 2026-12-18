@@ -2,6 +2,14 @@ import { useState, useEffect } from 'react';
 import { Outlet, NavLink, useLocation } from 'react-router-dom';
 import { HiOutlineMenu, HiOutlineX } from 'react-icons/hi';
 
+const STORE_URL = 'https://nogatu.store';
+
+function CartIcon({ className }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l3-8H5.4M7 13L5.4 5M7 13l-2.3 2.3a1 1 0 00.7 1.7H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+  );
+}
+
 const NAV_LINKS = [
   { to: '/', label: 'Home' },
   { to: '/about', label: 'About Us' },
@@ -96,6 +104,19 @@ function Navbar() {
           </div>
 
           <div className="flex items-center justify-end gap-3 z-10 sm:w-[220px]">
+            {/* The header is width-capped and a text pill truncates every nav link (measured at
+                1366-1920px), so the store is a gold icon button beside Members Area. */}
+            <a
+              href={STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden lg:inline-flex items-center justify-center size-10 flex-shrink-0 rounded-full text-white shadow-md motion-safe:transition-all motion-safe:duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+              style={{ background: 'linear-gradient(135deg, #B8860B 0%, #D4A528 100%)' }}
+              title="Shop at nogatu.store"
+              aria-label="Shop online at nogatu.store"
+            >
+              <CartIcon className="size-5" />
+            </a>
             <a
               href="/portal/login"
               className="relative hidden sm:inline-flex items-center justify-center gap-2 px-7 py-2.5 rounded-full text-white text-sm font-bold motion-safe:transition-all motion-safe:duration-300 shadow-lg hover:shadow-brand-gold/40 border border-white/20 group overflow-hidden"
@@ -116,7 +137,7 @@ function Navbar() {
         </div>
       </div>
 
-      <div className={`lg:hidden transition-all duration-300 overflow-hidden ${mobileOpen ? 'max-h-[420px] opacity-100' : 'max-h-0 opacity-0'}`}>
+      <div className={`lg:hidden transition-all duration-300 overflow-hidden ${mobileOpen ? 'max-h-[520px] opacity-100' : 'max-h-0 opacity-0'}`}>
         <div className="mx-4 sm:mx-6 lg:mx-8 mt-1 bg-white/95 backdrop-blur-xl border border-primary-200/40 rounded-2xl p-4 space-y-1 shadow-xl">
           {NAV_LINKS.map((link) => (
             <NavLink
@@ -132,6 +153,14 @@ function Navbar() {
               {link.label}
             </NavLink>
           ))}
+          <a
+            href={STORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block px-4 py-3 rounded-xl text-sm font-bold text-center text-brand-gold-dark border border-brand-gold/40 bg-brand-gold/10"
+          >
+            Shop at nogatu.store
+          </a>
           <a
             href="/portal/login"
             className="block px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white text-center mt-1 cursor-pointer border border-brand-gold-dark"

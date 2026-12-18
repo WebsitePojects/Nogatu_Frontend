@@ -3,9 +3,11 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import api from '../../api';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../contexts/AuthContext';
+import ExtendVoucherValidityModal from '../../components/admin/ExtendVoucherValidityModal';
 import {
   HiOutlineBan,
   HiOutlineCheckCircle,
+  HiOutlineCalendar,
   HiOutlineClock,
   HiOutlineEye,
   HiOutlineLockClosed,
@@ -110,6 +112,10 @@ function makeDefaultAvailmentForm() {
   };
 }
 
+// Mirrors the server rule (the server is the authority): only Active and Expired
+// vouchers can be extended; fully used, suspended and revoked ones cannot.
+const isExtendable = (voucher) => [1, 2].includes(Number(voucher?.status));
+
 function sumAvailmentItems(items = []) {
   return Math.round(
     (Array.isArray(items) ? items : []).reduce((sum, item) => sum + itemLineTotal(item), 0) * 100
@@ -142,6 +148,9 @@ export default function VoucherManagement() {
   const [suspendReason, setSuspendReason] = useState('');
   const [suspendLoading, setSuspendLoading] = useState(false);
 
+  const [extendTarget, setExtendTarget] = useState(null);
+  const [validityHistory, setValidityHistory] = useState([]);
+
   const [editorOpen, setEditorOpen] = useState(false);
   const [editorMode, setEditorMode] = useState('create');
   const [editingAvailment, setEditingAvailment] = useState(null);
@@ -155,6 +164,7 @@ export default function VoucherManagement() {
   const canGrant = rights === 1 || rights === 2 || rights === 3;
   const canSuspend = rights === 1 || rights === 2 || rights === 3;
   const canManageAvailments = rights === 1 || rights === 2 || rights === 3;
+  const canExtendValidity = rights === 1; // Super Admin only; the API enforces it too
 
   useEffect(() => {
     loadData();
@@ -232,6 +242,8 @@ export default function VoucherManagement() {
     setDetailLoading(true);
     setTransactions([]);
     setAvailments([]);
+    setValidityHistory([]);
+    loadValidityHistory(voucher.id);
     try {
       const [transactionRes, availmentRes] = await Promise.all([
         api.get(`/admin/voucher-management/${voucher.id}/transactions`),
@@ -243,6 +255,16 @@ export default function VoucherManagement() {
       toast.error('Failed to load voucher details');
     } finally {
       setDetailLoading(false);
+    }
+  }
+
+  // Fail soft: the history is supplementary, so an error here must never break the detail view.
+  async function loadValidityHistory(voucherId) {
+    try {
+      const res = await api.get(`/admin/voucher-management/${voucherId}/validity-history`);
+      if (Array.isArray(res.data?.data)) setValidityHistory(res.data.data);
+    } catch {
+      setValidityHistory([]);
     }
   }
 
@@ -281,6 +303,16 @@ export default function VoucherManagement() {
     setDetailVoucher(null);
     setTransactions([]);
     setAvailments([]);
+    setValidityHistory([]);
+  }
+
+  async function handleExtended() {
+    const targetId = extendTarget?.id;
+    setExtendTarget(null);
+    await loadData(false);
+    if (targetId && detailVoucher?.id === targetId) {
+      await refreshDetailVoucher(targetId);
+    }
   }
 
   function openSuspend(voucher) {
@@ -646,7 +678,10 @@ export default function VoucherManagement() {
                     </td>
                     <td className="p-3 text-white/50 text-xs">{row.issuedAt || '-'}</td>
                     <td className="p-3 text-white/50 text-xs">
-                      <div>{row.expiryAt || '-'}</div>
+                      {/* A used voucher expires on its after-first-use clock, not the unused date.
+                          Showing expiryAt here made a used voucher look valid until the unused date. */}
+                      <div>{(row.firstUsedAt ? row.useExpiresAt : row.expiryAt) || row.expiryAt || '-'}</div>
+                      {row.firstUsedAt ? <div className="text-[10px] portal-card-muted">after first use</div> : null}
                       <div className="mt-1 text-[10px]" style={{ color: 'rgba(212,175,55,0.7)' }}>{row.expiryLabel}</div>
                     </td>
                     <td className="p-3">
@@ -669,6 +704,17 @@ export default function VoucherManagement() {
                           >
                             <HiOutlinePlusCircle className="size-3.5" />
                             <span className="hidden sm:inline">Transact</span>
+                          </button>
+                        )}
+                        {canExtendValidity && isExtendable(row) && (
+                          <button
+                            onClick={() => setExtendTarget(row)}
+                            className="portal-button portal-neutral-button text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1"
+                            title="Extend validity"
+                            type="button"
+                          >
+                            <HiOutlineCalendar className="size-3.5" />
+                            <span className="hidden sm:inline">Extend</span>
                           </button>
                         )}
                         {canSuspend && Number(row.status) === 1 && (
@@ -1017,9 +1063,46 @@ export default function VoucherManagement() {
                   </div>
                 )}
               </div>
+
+              {validityHistory.length > 0 && (
+                <div className="glass-card rounded-3xl p-5">
+                  <h3 className="portal-modal-title text-sm font-semibold">Validity Extensions</h3>
+                  <ul className="mt-3 space-y-2">
+                    {validityHistory.map((entry) => (
+                      <li key={entry.id} className="rounded-2xl p-3 text-xs bg-[var(--portal-soft-bg)] border border-[var(--portal-soft-border)]">
+                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                          <span className="portal-modal-title font-mono">
+                            {entry.old_expiry || '-'} → {entry.new_expiry || '-'}
+                          </span>
+                          <span className="portal-modal-muted">
+                            {entry.created_at || '-'} · {entry.admin_username || 'admin'}
+                          </span>
+                        </div>
+                        <p className="portal-modal-muted mt-1">
+                          {entry.clock === 'used' ? 'After-first-use expiry' : 'Unused voucher expiry'}
+                          {Number(entry.old_status) !== Number(entry.new_status)
+                            ? ` · ${STATUS_MAP[entry.old_status] || entry.old_status} → ${STATUS_MAP[entry.new_status] || entry.new_status}`
+                            : ''}
+                        </p>
+                        {entry.reason && <p className="portal-modal-text mt-1 break-words">{entry.reason}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
 
             <div className="flex flex-wrap gap-2 p-6 pt-4 shrink-0 border-t portal-row-divider">
+              {canExtendValidity && isExtendable(detailVoucher) && (
+                <button
+                  onClick={() => setExtendTarget(detailVoucher)}
+                  className="portal-button portal-neutral-button text-xs px-3.5 py-2.5 inline-flex items-center gap-1.5"
+                  type="button"
+                >
+                  <HiOutlineCalendar className="size-4" />
+                  Extend validity
+                </button>
+              )}
               {canSuspend && Number(detailVoucher.status) === 1 && (
                 <button
                   onClick={() => openSuspend(detailVoucher)}
@@ -1401,6 +1484,15 @@ export default function VoucherManagement() {
             </div>
           </div>
         </div>
+      )}
+
+      {extendTarget && canExtendValidity && (
+        <ExtendVoucherValidityModal
+          voucher={extendTarget}
+          voucherCode={voucherCode(extendTarget)}
+          onClose={() => setExtendTarget(null)}
+          onExtended={handleExtended}
+        />
       )}
     </div>
   );

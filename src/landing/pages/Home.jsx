@@ -227,6 +227,33 @@ function Hero() {
   );
 }
 
+/* ────────────────────────── Store Band ───────────────────── */
+function StoreBand() {
+  const ref = useScrollReveal();
+  return (
+    <section className="py-8 sm:py-10 relative overflow-hidden" style={{ background: 'linear-gradient(135deg, #B8860B 0%, #D4A528 55%, #E7C679 100%)' }}>
+      <div ref={ref} className="reveal section-container flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-8 text-center sm:text-left relative z-10">
+        <div>
+          <p className="text-xs sm:text-sm font-bold tracking-widest uppercase text-[#3A1000]/70">Official Online Store</p>
+          <p className="mt-1 text-xl sm:text-2xl font-extrabold text-[#3A1000] leading-snug">
+            Order Nogatu products online &mdash; delivered nationwide.
+          </p>
+        </div>
+        <a
+          href="https://nogatu.store"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl px-6 sm:px-8 py-3 text-sm sm:text-base font-bold text-white shadow-lg hover:-translate-y-0.5 hover:shadow-xl transition-all duration-300"
+          style={{ background: '#3A1000' }}
+        >
+          Shop at nogatu.store
+          <svg className="size-4 sm:size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+        </a>
+      </div>
+    </section>
+  );
+}
+
 /* ────────────────────────── Stats Bar ───────────────────── */
 function StatsBar() {
   const ref = useScrollReveal();
@@ -803,6 +830,7 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <StoreBand />
       <StatsBar />
       <AboutPreview />
       <WhyUs />
